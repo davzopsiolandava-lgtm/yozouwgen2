@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>YOZOUW GEN2 — Login</title>
+<style>
+  :root{
+    --purple-1:#7a00ff;
+    --purple-2:#b54bff;
+    --panel-bg: rgba(90,10,110,0.9);
+  }
+  html,body{height:100%;margin:0;font-family:Consolas,monospace;background:#000;color:#fff;}
+  body{
+    display:flex;align-items:center;justify-content:center;flex-direction:column;
+    overflow:hidden;position:relative;
+    background: url('https://img1.pixhost.to/images/9681/654982713_skyzopedia.jpg') no-repeat center center fixed;
+    background-size:cover;
+  }
+
+  /* FOG */
+  .fog{
+    position:absolute;inset:0;z-index:0;
+    background: radial-gradient(ellipse at center, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0.9) 100%);
+    filter: blur(40px); opacity:0.45;
+    transform: scale(1.6);
+    animation:fogMove 60s linear infinite;
+  }
+  @keyframes fogMove{from{transform:translate(-20%,-20%) scale(1.6)}to{transform:translate(20%,20%) scale(1.6)}}
+
+  /* container */
+  .container{
+    width:340px;background:rgba(0,0,0,0.8);border-radius:12px;padding:18px;z-index:3;
+    box-shadow:0 8px 40px rgba(0,0,0,0.7);
+    transition:transform .35s cubic-bezier(.2,.9,.2,1),opacity .25s;
+  }
+
+  h1.main-title{
+    font-size:28px;margin:0 0 8px;text-align:center;color:var(--purple-2);
+    letter-spacing:2px;
+    text-shadow:0 0 10px var(--purple-2),0 0 28px var(--purple-1);
+    opacity:0; transform:translateY(18px); animation:titleIn .9s forwards;
+  }
+  @keyframes titleIn{to{opacity:1;transform:none}}
+
+  .purple-flame{width:160px;height:60px;margin:6px auto 12px;position:relative;z-index:3;pointer-events:none}
+  .purple-flame::before,.purple-flame::after{
+    content:"";position:absolute;bottom:0;left:50%;transform:translateX(-50%);border-radius:45%;
+    background: radial-gradient(ellipse at bottom, rgba(190,0,255,0.95), rgba(110,0,160,0.6) 40%, transparent 80%);
+    filter:blur(8px);
+  }
+  .purple-flame::before{width:70px;height:110px;animation:flame1 1.6s ease-in-out infinite}
+  .purple-flame::after{width:40px;height:80px;opacity:.7;animation:flame2 1.2s ease-in-out infinite}
+  @keyframes flame1{0%{transform:translateX(-50%) translateY(0) scaleY(1)}50%{transform:translateX(-50%) translateY(-8px) scaleY(1.08)}100%{transform:translateX(-50%) translateY(0) scaleY(1)}}
+  @keyframes flame2{0%{transform:translateX(-50%) translateY(0) scaleY(1)}50%{transform:translateX(-50%) translateY(-6px) scaleY(1.05)}100%{transform:translateX(-50%) translateY(0) scaleY(1)}}
+
+  .input-box{margin-bottom:10px}
+  label{display:block;color:#e8e8e8;margin-bottom:6px;font-size:13px}
+  input[type="text"], input[type="password"]{
+    width:100%;padding:10px;border-radius:6px;border:1px solid rgba(200,200,200,0.08);
+    background:rgba(255,255,255,0.04);color:#fff;outline:none;
+  }
+  input:focus{box-shadow:0 0 10px rgba(140,40,255,0.12);border-color:rgba(160,60,255,0.4)}
+
+  .btn{display:inline-block;width:100%;padding:10px;border-radius:8px;border:0;background:linear-gradient(90deg,var(--purple-1),var(--purple-2));color:#fff;font-weight:700;cursor:pointer;letter-spacing:0.6px;box-shadow:0 6px 20px rgba(120,20,200,0.18);transition:transform .12s,filter .12s}
+  .btn:active{transform:translateY(1px) scale(.995);filter:brightness(.95)}
+
+  #attackMenu{display:none;margin-top:10px}
+  #attackMessage{margin-top:10px;color:#ddd;white-space:pre-line}
+  #warnMessage{margin-top:8px;color:#ffb3ff;font-weight:700;display:none}
+
+  /* top-right options button */
+  .options-toggle{position:fixed;top:18px;right:18px;z-index:20;display:none}
+  .options-toggle button{background:transparent;border:2px solid rgba(255,255,255,0.08);padding:8px;border-radius:10px;color:#fff;font-size:18px;cursor:pointer;backdrop-filter:blur(6px)}
+  .options-toggle button:hover{border-color:rgba(180,80,255,0.7);box-shadow:0 6px 20px rgba(140,40,255,0.12)}
+
+  /* sliding panel (right) */
+  .side-panel{
+    position:fixed;top:0;right:-420px;height:100%;width:380px;background:linear-gradient(180deg, rgba(60,10,80,0.95), rgba(30,6,50,0.92));
+    box-shadow:-20px 0 60px rgba(0,0,0,0.7);z-index:30;padding:18px;backdrop-filter:blur(6px);
+    transition:right .45s cubic-bezier(.2,.9,.2,1);
+  }
+  .side-panel.open{right:0}
+  .panel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .panel-header h3{margin:0;color:var(--purple-2)}
+  .panel-section{background:rgba(0,0,0,0.25);padding:12px;border-radius:8px;margin-bottom:12px}
+  .panel-section h4{margin:0 0 8px;color:#ffd9ff;font-size:14px}
+  .panel-row{display:flex;gap:8px;align-items:center}
+  .small-input{flex:1;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.06);background:rgba(255,255,255,0.03);color:#fff}
+  .panel-btn{padding:8px 12px;border-radius:8px;border:0;background:var(--purple-2);color:#fff;cursor:pointer}
+
+  /* account list */
+  select.account-list{width:100%;padding:10px;border-radius:8px;background:rgba(0,0,0,0.2);color:#fff;border:1px solid rgba(255,255,255,0.05)}
+
+  /* modal-like hints */
+  .hint{font-size:13px;color:#e7d6ff;margin-top:6px}
+
+  /* visual effects classes for body (flash/lighting/shake) */
+  .flash{animation:flashAnim 0.28s ease-in-out 3}
+  @keyframes flashAnim{0%{background:rgba(255,0,0,0.6)}50%{background:rgba(0,0,0,0.9)}100%{background:rgba(255,0,0,0.6)}}
+  .lightning{animation:lightningFlash .45s ease-in-out}
+  @keyframes lightningFlash{0%,100%{background:transparent}25%{background:rgba(255,255,255,0.95)}50%{background:rgba(255,255,255,0.35)}}
+  .shake{animation:shakeEffect .4s ease-in-out}
+  @keyframes shakeEffect{0%{transform:translate(0,0)}25%{transform:translate(-5px,5px)}50%{transform:translate(5px,-5px)}75%{transform:translate(-5px,-5px)}100%{transform:translate(0,0)}}
+
+  /* spark styling appended to body */
+  .spark{position:absolute;width:10px;height:10px;border-radius:50%;pointer-events:none;background:radial-gradient(circle, rgba(200,150,255,1) 0%, rgba(150,230,255,0.8) 50%, rgba(0,0,0,0) 80%);box-shadow:0 0 8px rgba(150,80,255,0.9),0 0 18px rgba(0,200,255,0.6);transform:scale(.1);animation:sparkAnim .8s forwards}
+  @keyframes sparkAnim{0%{opacity:1;transform:scale(.4)}60%{transform:scale(1.4)}100%{opacity:0;transform:scale(2.2) translateY(-50px)}}
+
+  /* responsive */
+  @media(max-width:420px){ .container{width:92%} .side-panel{width:280px} }
+</style>
+</head>
+<body>
+  <div class="fog"></div>
+
+  <!-- OPTIONS TOGGLE (shows after login) -->
+  <div class="options-toggle" id="optionsToggle" style="display:none">
+    <button id="openPanelBtn" title="Menu ⋮">⋮</button>
+  </div>
+
+  <!-- Side panel (slide from right) -->
+  <aside class="side-panel" id="sidePanel" aria-hidden="true">
+    <div class="panel-header">
+      <h3>Menu — YOZOUW</h3>
+      <div>
+        <button class="panel-btn" id="closePanelBtn" title="Tutup">Close</button>
+      </div>
+    </div>
+
+    <!-- Tambah akun -->
+    <div class="panel-section" id="panelAdd">
+      <h4>Tambah Akun</h4>
+      <div class="panel-row">
+        <input type="text" id="panelNewUser" class="small-input" placeholder="Username"/>
+      </div>
+      <div style="height:8px"></div>
+      <div class="panel-row">
+        <input type="password" id="panelNewPass" class="small-input" placeholder="Password"/>
+      </div>
+      <div style="height:10px"></div>
+      <div class="panel-row">
+        <button class="panel-btn" id="panelCreateBtn">Buat Akun</button>
+        <button class="panel-btn" id="panelVerifyBtn" style="background:#4b0d86">Verifikasi</button>
+      </div>
+      <p class="hint">Akun disimpan di browser (localStorage).</p>
+      <p id="panelAddMsg" class="hint" style="color:#ffd6ff"></p>
+    </div>
+
+    <!-- Hapus akun -->
+    <div class="panel-section" id="panelDelete">
+      <h4>Hapus Akun</h4>
+      <select id="panelAccountList" class="account-list"></select>
+      <div style="height:10px"></div>
+      <div class="panel-row">
+        <button class="panel-btn" id="panelDeleteBtn" style="background:#c74b7a">Hapus</button>
+        <button class="panel-btn" id="panelRefreshBtn" style="background:#5a2bbf">Refresh</button>
+      </div>
+      <p id="panelDelMsg" class="hint" style="color:#ffd6ff"></p>
+    </div>
+
+    <!-- Logout -->
+    <div class="panel-section">
+      <h4>Aksi</h4>
+      <div class="panel-row">
+        <button class="panel-btn" id="panelLogoutBtn" style="width:100%">Logout</button>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- central login / actions area -->
+  <div class="container" id="mainContainer" role="main">
+    <h1 class="main-title">YOZOUW GEN2</h1>
+    <div class="purple-flame" aria-hidden="true"></div>
+
+    <div class="login-box">
+      <h2 style="text-align:center;margin:6px 0 12px">LOGIN AKUN</h2>
+
+      <div class="input-box">
+        <label for="username">Username:</label>
+        <input id="username" type="text" autocomplete="off" />
+      </div>
+
+      <div class="input-box">
+        <label for="password">Password:</label>
+        <input id="password" type="password" autocomplete="new-password"/>
+      </div>
+
+      <p id="error-message" style="color:#ffb3d9"></p>
+
+      <button class="btn" id="loginBtn">Login</button>
+      <button class="btn" id="logoutBtn" style="display:none;margin-top:8px;background:#333">Logout</button>
+
+      <div id="attackMenu" style="margin-top:12px">
+        <div class="input-box">
+          <label for="targetNumber">Masukan nomor target!!:</label>
+          <input id="targetNumber" type="text" value="+62"/>
+        </div>
+        <div style="display:grid;gap:8px">
+          <button class="btn attackBtn" id="btnCrash">CRASH WHATSAPP</button>
+          <button class="btn attackBtn" id="btnBlank">BLANK-PHONE</button>
+          <button class="btn attackBtn" id="btnBuldo">BULDOZER-5GB</button>
+          <button class="btn attackBtn" id="btnBlack">BLACK-SCREEN</button>
+        </div>
+        <p id="attackMessage"></p>
+        <p id="warnMessage" style="display:none;color:#ffb3ff;font-weight:700">Jangan di spam ya broku!!!</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- audio -->
+  <audio id="music" loop>
+    <source src="davzskyzo.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="evilLaugh">
+    <source src="https://cdn.pixabay.com/download/audio/2023/10/04/audio_b5c3a62da2.mp3?filename=creepy-laugh-174480.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="zapSound">
+    <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_1de4e55e9e.mp3?filename=zapsplat_zap_001.mp3" type="audio/mpeg">
+  </audio>
+
+<script>
+/* ---------------------------
+  Accounts storage & helpers
+   - uses localStorage key: yozouw_accounts
+   - default account preloaded if none
+-----------------------------*/
+const STORAGE_KEY = 'yozouw_accounts_v1';
+let accounts = loadAccounts();
+
+function loadAccounts(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const parsed = JSON.parse(raw);
+      if(Array.isArray(parsed) && parsed.length) return parsed;
+    }
+  }catch(e){}
+  // default account if none
+  const def = [{username:'davznewera',password:'davz1231'}];
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(def));
+  return def;
+}
+function saveAccounts(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(accounts));
+}
+function addAccount(u,p){
+  accounts.push({username:u,password:p});
+  saveAccounts();
+}
+function removeAccount(username){
+  accounts = accounts.filter(a => a.username !== username);
+  saveAccounts();
+}
+
+/* ---------------------------
+ UI refs
+-----------------------------*/
+const loginBtn = document.getElementById('loginBtn');
+const logoutBtn = document.getElementById('logoutBtn');
+const attackMenu = document.getElementById('attackMenu');
+const optionsToggle = document.getElementById('optionsToggle');
+const openPanelBtn = document.getElementById('openPanelBtn');
+const sidePanel = document.getElementById('sidePanel');
+const closePanelBtn = document.getElementById('closePanelBtn');
+const panelCreateBtn = document.getElementById('panelCreateBtn');
+const panelVerifyBtn = document.getElementById('panelVerifyBtn');
+const panelNewUser = document.getElementById('panelNewUser');
+const panelNewPass = document.getElementById('panelNewPass');
+const panelAddMsg = document.getElementById('panelAddMsg');
+const panelAccountList = document.getElementById('panelAccountList');
+const panelDeleteBtn = document.getElementById('panelDeleteBtn');
+const panelRefreshBtn = document.getElementById('panelRefreshBtn');
+const panelLogoutBtn = document.getElementById('panelLogoutBtn');
+const errorMessage = document.getElementById('error-message');
+const warnMessage = document.getElementById('warnMessage');
+
+/* populate account list in panel */
+function refreshAccountList(){
+  panelAccountList.innerHTML = '';
+  accounts.forEach(a=>{
+    const opt = document.createElement('option');
+    opt.value = a.username;
+    opt.textContent = a.username;
+    panelAccountList.appendChild(opt);
+  });
+}
+refreshAccountList();
+
+/* show/hide panel */
+openPanelBtn?.addEventListener('click', ()=>{ sidePanel.classList.add('open'); sidePanel.setAttribute('aria-hidden','false'); });
+closePanelBtn?.addEventListener('click', ()=>{ sidePanel.classList.remove('open'); sidePanel.setAttribute('aria-hidden','true'); });
+
+/* create account */
+panelCreateBtn.addEventListener('click', ()=>{
+  const u = panelNewUser.value.trim();
+  const p = panelNewPass.value;
+  panelAddMsg.style.color = '#ffd6ff';
+  if(!u || !p){ panelAddMsg.textContent = 'Username & password required.'; return; }
+  if(accounts.some(ac=>ac.username===u)){ panelAddMsg.textContent = 'Username already exists.'; return; }
+  addAccount(u,p);
+  panelAddMsg.style.color = '#b7ffda';
+  panelAddMsg.textContent = 'Akun berhasil dibuat.';
+  panelNewUser.value=''; panelNewPass.value='';
+  refreshAccountList();
+  setTimeout(()=>panelAddMsg.textContent='',2000);
+});
+
+/* verify account: check credentials entered in panel then show verification modal (here: just show message) */
+panelVerifyBtn.addEventListener('click', ()=>{
+  const u = panelNewUser.value.trim();
+  const p = panelNewPass.value;
+  if(!u || !p){ panelAddMsg.style.color = '#ffb3b3'; panelAddMsg.textContent='Masukkan username & password untuk verifikasi.'; return; }
+  const found = accounts.find(a=>a.username===u && a.password===p);
+  if(found){ panelAddMsg.style.color = '#b7ffda'; panelAddMsg.textContent = 'Verifikasi sukses — akun ada.'; }
+  else{ panelAddMsg.style.color = '#ffb3b3'; panelAddMsg.textContent = 'Verifikasi gagal — akun tidak ditemukan.'; }
+  setTimeout(()=>panelAddMsg.textContent='',2000);
+});
+
+/* delete account */
+panelDeleteBtn.addEventListener('click', ()=>{
+  const sel = panelAccountList.value;
+  if(!sel){ document.getElementById('panelDelMsg').textContent = 'Pilih akun dulu.'; return; }
+  if(!confirm('Hapus akun "'+sel+'"? Tindakan ini tidak bisa dibalik.')) return;
+  removeAccount(sel);
+  refreshAccountList();
+  document.getElementById('panelDelMsg').textContent = 'Akun dihapus.';
+  setTimeout(()=>document.getElementById('panelDelMsg').textContent='',1800);
+});
+
+/* refresh list */
+panelRefreshBtn.addEventListener('click', refreshAccountList);
+
+/* panel logout */
+panelLogoutBtn.addEventListener('click', ()=>{ doLogout(); sidePanel.classList.remove('open'); });
+
+/* ---------------------------
+ Login / Logout logic
+-----------------------------*/
+function doLogin(username,password){
+  const found = accounts.some(a=>a.username===username && a.password===password);
+  if(found){
+    errorMessage.textContent='';
+    // show options toggle
+    optionsToggle.style.display='block';
+    // show logout in main area
+    logoutBtn.style.display='block';
+    loginBtn.style.display='none';
+    attackMenu.style.display='block';
+    document.getElementById('attackMessage').textContent='';
+    // animate container subtly
+    document.getElementById('mainContainer').style.transform = 'scale(1.015)';
+    setTimeout(()=>document.getElementById('mainContainer').style.transform='',400);
+    // play music (may be blocked until user interacts)
+    document.getElementById('music').play().catch(()=>{/* ignore */});
+    // set background tint
+    document.body.style.transition='background .3s'; document.body.style.background = 'linear-gradient(90deg,#4a007a44,#2a005044), url(https://img1.pixhost.to/images/9681/654982713_skyzopedia.jpg) center/cover no-repeat';
+    return true;
+  } else {
+    errorMessage.textContent='Login gagal! Periksa username & password.';
+    return false;
+  }
+}
+
+function doLogout(){
+  // hide panel and options
+  sidePanel.classList.remove('open'); optionsToggle.style.display='none';
+  // hide attack area and show login inputs
+  attackMenu.style.display='none'; logoutBtn.style.display='none'; loginBtn.style.display='block';
+  document.getElementById('username').value=''; document.getElementById('password').value='';
+  errorMessage.textContent='';
+  document.getElementById('attackMessage').textContent='';
+  warnMessage.style.display='none';
+  // stop music (optional)
+  try{ const m = document.getElementById('music'); m.pause(); m.currentTime=0;}catch(e){}
+  // restore background
+  document.body.style.background = "url('https://img1.pixhost.to/images/9681/654982713_skyzopedia.jpg') center/cover no-repeat";
+}
+
+/* Wire login button */
+loginBtn.addEventListener('click', ()=>{
+  const u = document.getElementById('username').value.trim();
+  const p = document.getElementById('password').value;
+  if(!u || !p){ errorMessage.textContent = 'Username dan password harus diisi.'; return; }
+  const ok = doLogin(u,p);
+  if(!ok) return;
+  refreshAccountList();
+});
+
+/* logout main area button */
+logoutBtn.addEventListener('click', ()=> doLogout());
+
+/* ---------------------------
+ Attack buttons & visual/audio effects
+-----------------------------*/
+const evilLaugh = document.getElementById('evilLaugh');
+const zapSound = document.getElementById('zapSound');
+
+function playEvilLaugh(){ try{ evilLaugh.currentTime=0; evilLaugh.play().catch(()=>{});}catch(e){} }
+function playZap(){ try{ zapSound.currentTime=0; zapSound.play().catch(()=>{});}catch(e){} }
+
+/* create spark particles around a button center */
+function createSparksAtButton(buttonElement){
+  if(!buttonElement) return;
+  const rect = buttonElement.getBoundingClientRect();
+  const centerX = rect.left + rect.width/2;
+  const centerY = rect.top + rect.height/2;
+  const count = 8;
+  for(let i=0;i<count;i++){
+    const sp = document.createElement('div');
+    sp.className='spark';
+    document.body.appendChild(sp);
+    // random angle and distance
+    const ang = Math.random()*Math.PI*2;
+    const dist = 8 + Math.random()*(rect.width/1.2);
+    const startX = centerX + Math.cos(ang)*(Math.random()*8) - 5;
+    const startY = centerY + Math.sin(ang)*(Math.random()*8) - 5;
+    sp.style.left = (startX)+'px';
+    sp.style.top = (startY)+'px';
+    // random fly vector using transform inside animation; but we will nudge final pos slightly
+    const tx = (Math.cos(ang)* (20 + Math.random()*70));
+    const ty = (Math.sin(ang)* (20 + Math.random()*90)) * -1;
+    sp.style.transform = 'translate(0,0) scale(.4)';
+    // to create variance we set animation-delay slightly
+    sp.style.animationDelay = (Math.random()*120)+'ms';
+    // remove after animation
+    (function(el){ setTimeout(()=>{ try{ el.remove(); }catch(e){} }, 900 + Math.random()*300); })(sp);
+  }
+}
+
+/* global trigger used by attack button onclick attributes */
+function triggerEffect(event){
+  // event might be event object or button element
+  let btn = null;
+  if(event instanceof Event) { btn = event.currentTarget || event.target; }
+  else if(event && event.tagName) btn = event;
+  playEvilLaugh(); playZap();
+  document.body.classList.add('flash','lightning','shake');
+  setTimeout(()=> document.body.classList.remove('flash','lightning','shake'), 800);
+  // prefer button element
+  const el = (btn && btn.closest && btn.closest('button')) ? btn.closest('button') : (event && event.target ? event.target : null);
+  createSparksAtButton(el || btn);
+}
+
+/* Attack actions show messages and warn message after success */
+function showAttackMessage(text){
+  const m = document.getElementById('attackMessage');
+  m.textContent = text;
+}
+function showSuccessAndWarn(successText){
+  showAttackMessage(successText);
+  setTimeout(()=>{ document.getElementById('warnMessage').style.display='block'; }, 350);
+}
+
+/* hookup buttons */
+document.getElementById('btnCrash').addEventListener('click', function(e){
+  triggerEffect(e);
+  const t = document.getElementById('targetNumber').value || '+62';
+  showAttackMessage('Mengirim bug ke '+t+'.....');
+  setTimeout(()=> showSuccessAndWarn('Bug berhasil terkirim ke '+t), 3000);
+});
+document.getElementById('btnBlank').addEventListener('click', function(e){
+  triggerEffect(e);
+  const t = document.getElementById('targetNumber').value || '+62';
+  showAttackMessage('Mengirim blank phone ke '+t+'.....');
+  setTimeout(()=> showSuccessAndWarn('Blank phone berhasil terkirim ke '+t), 3000);
+});
+document.getElementById('btnBuldo').addEventListener('click', function(e){
+  triggerEffect(e);
+  const t = document.getElementById('targetNumber').value || '+62';
+  showAttackMessage('Mengirim buldozer 5GB ke '+t+'.....');
+  setTimeout(()=> showSuccessAndWarn('Buldozer 5GB berhasil terkirim ke '+t), 3000);
+});
+document.getElementById('btnBlack').addEventListener('click', function(e){
+  triggerEffect(e);
+  const t = document.getElementById('targetNumber').value || '+62';
+  showAttackMessage('Mengirim black screen ke '+t+'.....');
+  setTimeout(()=> showSuccessAndWarn('Black screen berhasil terkirim ke '+t), 3000);
+});
+
+/* accessibility: close panel with Esc */
+document.addEventListener('keydown', (ev)=>{
+  if(ev.key === 'Escape'){ sidePanel.classList.remove('open'); sidePanel.setAttribute('aria-hidden','true'); }
+});
+
+/* initialize UI state */
+(function init(){
+  attackMenu.style.display='none';
+  optionsToggle.style.display='none';
+  sidePanel.classList.remove('open');
+  refreshAccountList();
+})();
+</script>
+</body>
+  </html>
